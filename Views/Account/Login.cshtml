@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Log In";
+}
+
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-5">
+        <div class="glass-card">
+            <h2 class="text-center mb-4 text-gradient">🔑 Welcome Back</h2>
+            <p class="text-center text-muted mb-4">Log in to manage your library items, cart, and orders.</p>
+
+            <form asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label class="form-label font-weight-bold">Username or Email</label>
+                    <input type="text" name="usernameOrEmail" class="form-control form-control-custom" placeholder="e.g. admin or admin@library.com" required autofocus />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label font-weight-bold">Password</label>
+                    <input type="password" name="password" class="form-control form-control-custom" placeholder="••••••••" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary-custom w-100 py-2.5 mb-3">Sign In</button>
+            </form>
+
+            <div class="text-center mt-3 text-muted">
+                Don't have an account? <a asp-action="Register" class="text-decoration-none text-info font-weight-bold" style="color: var(--primary) !important;">Register here</a>
+            </div>
+
+
+        </div>
+    </div>
+</div>

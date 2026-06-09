@@ -1,0 +1,162 @@
+@inject Library_System.Models.LibraryDbContext _context
+@using Microsoft.EntityFrameworkCore
+@{
+    ViewData["Title"] = "Home Page";
+    var activeEvents = await _context.Events
+        .Where(e => e.IsActive && e.StartDate <= DateTime.UtcNow && e.EndDate >= DateTime.UtcNow)
+        .ToListAsync();
+
+    var featuredBooks = await _context.Books
+        .Include(b => b.Author)
+        .OrderByDescending(b => b.DiscountPercentage)
+        .Take(4)
+        .ToListAsync();
+}
+
+<!-- Hero Section -->
+<div class="row align-items-center mb-5 mt-4">
+    <div class="col-lg-6 mb-4 mb-lg-0">
+        <h1 class="display-3 font-weight-extrabold text-gradient mb-3" style="font-weight: 800; line-height: 1.15;">
+            Expand Your Mind, One Book At A Time
+        </h1>
+        <p class="text-muted leading-relaxed mb-4" style="font-size: 1.15rem; line-height: 1.6;">
+            Welcome to the ultimate Library E-Commerce system. Explore bestsellers, enjoy exclusive campaign discounts, chat with our virtual AI assistant, and experience instant shipping workflow tracking.
+        </p>
+        
+        <form action="/Books" method="get" class="d-flex mb-4 gap-2">
+            <input type="text" name="search" class="form-control form-control-custom" placeholder="Search title, author, or description..." style="max-width: 400px;" required />
+            <button type="submit" class="btn btn-primary-custom">Search</button>
+        </form>
+
+        <div class="d-flex gap-3">
+            <a href="/Books" class="btn btn-primary-custom">Browse Catalog</a>
+            <a href="#promotions" class="btn btn-secondary-custom">Active Sales</a>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="glass-card text-center p-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(244, 63, 94, 0.05) 100%);">
+            <div class="display-1 mb-3">📚</div>
+            <h3 class="h2 text-white mb-2">Virtual Bookstore</h3>
+            <p class="text-muted">Instant Secure Payments • Admin Delivery Workflow • AI-Powered Search Helper</p>
+            <div class="badge-custom badge-success mt-2 d-inline-block">SQLite Persisted</div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Events & Promotions -->
+@if (activeEvents.Any())
+{
+    <div class="mb-5" id="promotions">
+        <h2 class="h3 text-white mb-4">🎉 Active Sales Campaigns</h2>
+        <div class="row g-4">
+            @foreach (var ev in activeEvents)
+            {
+                <div class="col-md-6">
+                    <div class="glass-card" style="border-left: 4px solid var(--accent);">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h4 class="h5 text-white m-0">@ev.Title</h4>
+                            <span class="badge badge-custom badge-danger">Save @ev.DiscountPercentage%</span>
+                        </div>
+                        <p class="text-muted small">@ev.Description</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="text-muted font-weight-bold" style="font-size: 0.8rem;">Ends: @ev.EndDate.ToString("MMMM dd, yyyy")</span>
+                            <a href="/Books?promotion=discounts" class="btn btn-accent-custom btn-sm py-1.5 px-3">Shop Campaign</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<!-- Popular / Discounted Books -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 text-white m-0">🔥 Highlighted Offers</h2>
+        <a href="/Books" class="text-decoration-none" style="color: var(--primary); font-weight: 600;">View All →</a>
+    </div>
+    
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4">
+        @foreach (var book in featuredBooks)
+        {
+            <div class="col">
+                <div class="glass-card book-grid-card">
+                    @if (book.DiscountPercentage > 0)
+                    {
+                        <div class="discount-badge">-@book.DiscountPercentage%</div>
+                    }
+                    <div class="book-card-img-wrapper">
+                        <img src="@book.ImageUrl" alt="@book.Title" class="book-card-img" onerror="this.src='https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&q=80&w=400';" />
+                    </div>
+                    <div class="book-card-info">
+                        <span class="badge bg-secondary mb-2 align-self-start" style="font-size: 0.75rem;">@book.Category?.Name</span>
+                        <h4 class="book-title text-white">@book.Title</h4>
+                        <p class="book-author">@book.Author?.Name</p>
+                        
+                        <div class="book-price-row mt-auto">
+                            @if (book.DiscountPercentage > 0)
+                            {
+                                <span class="original-price">$@book.Price.ToString("F2")</span>
+                                <span class="sale-price">$@book.DiscountedPrice.ToString("F2")</span>
+                            }
+                            else
+                            {
+                                <span class="normal-price">$@book.Price.ToString("F2")</span>
+                            }
+                        </div>
+                        
+                        <a href="/Books/Details/@book.Id" class="btn btn-secondary-custom btn-sm w-100 mt-3">View Details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Newsletter -->
+<div class="row justify-content-center mt-5">
+    <div class="col-md-10">
+        <div class="glass-card text-center p-5" style="background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(99, 102, 241, 0.15) 100%);">
+            <h3 class="text-white mb-2">📬 Never Miss a Literary Event</h3>
+            <p class="text-muted mb-4">Subscribe to our newsletter for announcements, exclusive author launches, and direct coupon codes.</p>
+            
+            <form id="newsletterForm" class="d-flex flex-column flex-sm-row justify-content-center align-items-center gap-3">
+                <input type="email" id="subscriberEmail" class="form-control form-control-custom" placeholder="Enter your email address" style="max-width: 380px;" required />
+                <button type="submit" class="btn btn-primary-custom py-2.5 px-4 w-100 w-sm-auto">Subscribe Now</button>
+            </form>
+            <div id="newsletterMsg" class="mt-3 text-success font-weight-bold" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("newsletterForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const email = document.getElementById("subscriberEmail").value;
+            const msgDiv = document.getElementById("newsletterMsg");
+
+            fetch("/Books/Subscribe", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams({ email: email })
+            })
+            .then(res => res.json())
+            .then(data => {
+                msgDiv.innerText = data.message;
+                msgDiv.style.display = "block";
+                if (data.success) {
+                    msgDiv.style.color = "var(--success)";
+                    document.getElementById("subscriberEmail").value = "";
+                } else {
+                    msgDiv.style.color = "var(--danger)";
+                }
+            })
+            .catch(err => {
+                msgDiv.innerText = "Error completing subscription.";
+                msgDiv.style.color = "var(--danger)";
+                msgDiv.style.display = "block";
+            });
+        });
+    </script>
+}

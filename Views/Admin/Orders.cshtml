@@ -1,0 +1,97 @@
+@model IEnumerable<Library_System.Models.Order>
+@{
+    ViewData["Title"] = "Manage Orders";
+}
+
+<div class="admin-layout">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+        <h4 class="text-white mb-4 px-3">🛠️ Admin Portal</h4>
+        <ul class="admin-sidebar-menu">
+            <li><a href="/Admin/Dashboard" class="admin-sidebar-link">📊 Dashboard</a></li>
+            <li><a href="/Admin/Orders" class="admin-sidebar-link active">📦 Manage Orders</a></li>
+            <li><a href="/Admin/Books" class="admin-sidebar-link">📖 Manage Books</a></li>
+            <li><a href="/Admin/Authors" class="admin-sidebar-link">✏️ Manage Authors</a></li>
+            <li><a href="/Admin/Categories" class="admin-sidebar-link">📁 Manage Categories</a></li>
+            <li><a href="/Admin/Events" class="admin-sidebar-link">🎉 Events & Promotions</a></li>
+            <li><a href="/Admin/EmailMarketing" class="admin-sidebar-link">✉️ Email Marketing</a></li>
+            <li><a href="/Admin/EmailLogs" class="admin-sidebar-link">📜 System Email Logs</a></li>
+        </ul>
+    </aside>
+
+    <!-- Admin Content -->
+    <main class="admin-content">
+        <h2 class="text-white mb-4">📦 Order Delivery Workflow Management</h2>
+
+        <div class="glass-card">
+            @if (!Model.Any())
+            {
+                <p class="text-muted text-center py-4">No orders placed in the database.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent; --bs-table-hover-bg: rgba(255, 255, 255, 0.03);">
+                        <thead>
+                            <tr class="text-muted" style="border-bottom: 2px solid var(--glass-border);">
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Address</th>
+                                <th>Total</th>
+                                <th>Current Status</th>
+                                <th>Update Workflow Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var o in Model)
+                            {
+                                <tr style="border-bottom: 1px solid var(--glass-border);">
+                                    <td class="font-weight-bold text-white">#@o.Id</td>
+                                    <td>@o.User?.Username <br><small class="text-muted">@o.User?.Email</small></td>
+                                    <td class="text-muted small" style="max-width: 200px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">@o.ShippingAddress</td>
+                                    <td class="text-success font-weight-bold">$@o.TotalAmount.ToString("F2")</td>
+                                    <td>
+                                        @if (o.Status.ToLower() == "pending")
+                                        {
+                                            <span class="badge badge-custom badge-pending">Pending</span>
+                                        }
+                                        else if (o.Status.ToLower() == "approved")
+                                        {
+                                            <span class="badge badge-custom badge-success" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--primary); color: var(--primary);">Approved</span>
+                                        }
+                                        else if (o.Status.ToLower() == "shipped")
+                                        {
+                                            <span class="badge badge-custom badge-success" style="background-color: rgba(16, 185, 129, 0.15); border-color: var(--success); color: var(--success);">Shipped</span>
+                                        }
+                                        else if (o.Status.ToLower() == "delivered")
+                                        {
+                                            <span class="badge badge-custom badge-success" style="background-color: rgba(16, 185, 129, 0.3); border-color: var(--success); color: #fff;">Delivered</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-custom badge-danger">@o.Status</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <form asp-action="UpdateOrderStatus" method="post" class="d-flex align-items-center gap-2">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="orderId" value="@o.Id" />
+                                            
+                                            <select name="status" class="form-select form-select-custom py-1.5 px-3" style="width: auto; font-size: 0.85rem;" onchange="this.form.submit()">
+                                                <option value="Pending" selected="@(o.Status == "Pending")">Pending</option>
+                                                <option value="Approved" selected="@(o.Status == "Approved")">Approve</option>
+                                                <option value="Shipped" selected="@(o.Status == "Shipped")">Ship Order</option>
+                                                <option value="Delivered" selected="@(o.Status == "Delivered")">Deliver Order</option>
+                                                <option value="Cancelled" selected="@(o.Status == "Cancelled")">Cancel</option>
+                                            </select>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </main>
+</div>

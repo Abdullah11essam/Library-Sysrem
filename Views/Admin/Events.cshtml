@@ -1,0 +1,89 @@
+@model IEnumerable<Library_System.Models.Event>
+@{
+    ViewData["Title"] = "Manage Events";
+}
+
+<div class="admin-layout">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+        <h4 class="text-white mb-4 px-3">🛠️ Admin Portal</h4>
+        <ul class="admin-sidebar-menu">
+            <li><a href="/Admin/Dashboard" class="admin-sidebar-link">📊 Dashboard</a></li>
+            <li><a href="/Admin/Orders" class="admin-sidebar-link">📦 Manage Orders</a></li>
+            <li><a href="/Admin/Books" class="admin-sidebar-link">📖 Manage Books</a></li>
+            <li><a href="/Admin/Authors" class="admin-sidebar-link">✏️ Manage Authors</a></li>
+            <li><a href="/Admin/Categories" class="admin-sidebar-link">📁 Manage Categories</a></li>
+            <li><a href="/Admin/Events" class="admin-sidebar-link active">🎉 Events & Promotions</a></li>
+            <li><a href="/Admin/EmailMarketing" class="admin-sidebar-link">✉️ Email Marketing</a></li>
+            <li><a href="/Admin/EmailLogs" class="admin-sidebar-link">📜 System Email Logs</a></li>
+        </ul>
+    </aside>
+
+    <!-- Admin Content -->
+    <main class="admin-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-white m-0">🎉 Promotional Events & Sales Campaigns</h2>
+            <a href="/Admin/CreateEvent" class="btn btn-primary-custom">➕ Create Promotional Event</a>
+        </div>
+
+        <div class="glass-card">
+            @if (!Model.Any())
+            {
+                <p class="text-muted text-center py-4">No events registered yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent; --bs-table-hover-bg: rgba(255, 255, 255, 0.03);">
+                        <thead>
+                            <tr class="text-muted" style="border-bottom: 2px solid var(--glass-border);">
+                                <th>Event ID</th>
+                                <th>Campaign Title</th>
+                                <th>Discount</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Status</th>
+                                <th class="text-end">Email Announcement</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in Model)
+                            {
+                                var isActive = e.IsActive && e.StartDate <= DateTime.UtcNow && e.EndDate >= DateTime.UtcNow;
+                                <tr style="border-bottom: 1px solid var(--glass-border);">
+                                    <td class="font-weight-bold text-white">#@e.Id</td>
+                                    <td>
+                                        <span class="text-white font-weight-bold">@e.Title</span> <br>
+                                        <small class="text-muted">@e.Description</small>
+                                    </td>
+                                    <td class="text-danger font-weight-bold" style="color: var(--accent) !important;">@e.DiscountPercentage% Off</td>
+                                    <td class="text-muted">@e.StartDate.ToString("yyyy-MM-dd")</td>
+                                    <td class="text-muted">@e.EndDate.ToString("yyyy-MM-dd")</td>
+                                    <td>
+                                        @if (isActive)
+                                        {
+                                            <span class="badge badge-custom badge-success">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-custom badge-danger">Inactive</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <form asp-action="TriggerEventEmail" method="post" style="display:inline-block;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@e.Id" />
+                                            <button type="submit" class="btn btn-sm btn-accent-custom" @(isActive ? "" : "disabled") title="Send promotional email to all users">
+                                                ✉️ Broadcast Email
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </main>
+</div>

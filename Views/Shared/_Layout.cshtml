@@ -1,0 +1,273 @@
+@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Library E-Commerce</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="main-wrapper">
+        <header>
+            <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+                <div class="container">
+                    <a class="navbar-brand navbar-brand-custom" asp-area="" asp-controller="Home" asp-action="Index">
+                         📚 Library E-Commerce
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+                            aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarContent">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom @(ViewContext.RouteData.Values["controller"]?.ToString() == "Books" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Books" asp-action="Index">Browse Books</a>
+                            </li>
+                            @if (User.Identity != null && User.Identity.IsAuthenticated)
+                            {
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li class="nav-item dropdown">
+                                        <a class="nav-link nav-link-custom dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            ⚙️ Admin Panel
+                                        </a>
+                                        <ul class="dropdown-menu dropdown-menu-dark bg-secondary border-secondary" aria-labelledby="adminDropdown">
+                                            <li><a class="dropdown-item" asp-controller="Admin" asp-action="Dashboard">Dashboard</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Admin" asp-action="Orders">Manage Orders</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Admin" asp-action="Books">Manage Books</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Admin" asp-action="Authors">Manage Authors</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Admin" asp-action="Categories">Manage Categories</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Admin" asp-action="Events">Events & Promotions</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Admin" asp-action="EmailMarketing">Email Marketing</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Admin" asp-action="EmailLogs">System Email Logs</a></li>
+                                        </ul>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link nav-link-custom @(ViewContext.RouteData.Values["controller"]?.ToString() == "Cart" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Cart" asp-action="Index">🛒 Shopping Cart</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link nav-link-custom @(ViewContext.RouteData.Values["controller"]?.ToString() == "Cart" && ViewContext.RouteData.Values["action"]?.ToString() == "Orders" ? "active" : "")" asp-controller="Cart" asp-action="Orders">📦 My Orders</a>
+                                    </li>
+                                }
+                            }
+                        </ul>
+                        <div class="d-flex align-items-center gap-3">
+                            @if (User.Identity != null && User.Identity.IsAuthenticated)
+                            {
+                                <span class="text-light opacity-75">
+                                    👋 Hello, <strong>@User.Identity.Name</strong>
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <span class="badge bg-danger ms-1">Admin</span>
+                                    }
+                                </span>
+                                <a class="btn btn-secondary-custom btn-sm" asp-controller="Account" asp-action="Logout">Log Out</a>
+                            }
+                            else
+                            {
+                                <a class="btn btn-secondary-custom btn-sm" asp-controller="Account" asp-action="Login">Log In</a>
+                                <a class="btn btn-primary-custom btn-sm" asp-controller="Account" asp-action="Register">Sign Up</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <div class="container content-container">
+            <main role="main" class="pb-3">
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show border-0 shadow-lg text-white mb-4 bg-success-glow" role="alert" style="background-color: rgba(16, 185, 129, 0.2); border: 1px solid var(--success) !important;">
+                        <strong>Success!</strong> @TempData["SuccessMessage"]
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show border-0 shadow-lg text-white mb-4 bg-opacity-10" role="alert" style="background-color: rgba(239, 68, 68, 0.2); border: 1px solid var(--danger) !important;">
+                        <strong>Error!</strong> @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+
+        <!-- Chatbot Widget -->
+        <button class="chatbot-trigger" id="chatbotTriggerBtn">
+            💬
+        </button>
+
+        <div class="chatbot-window glass-card" id="chatbotWindow">
+            <div class="chatbot-header">
+                <div class="chatbot-header-info">
+                    <div class="chatbot-avatar">🤖</div>
+                    <div>
+                        <h6 class="m-0 text-white">Library AI Assistant</h6>
+                        <small class="text-success font-weight-bold" style="font-size: 0.75rem;">● Online</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" style="font-size: 0.8rem;" id="chatbotCloseBtn"></button>
+            </div>
+            <div class="chatbot-body" id="chatbotBody">
+                <div class="chat-message bot">
+                    Hello! I'm your Library AI Assistant. I can help you:
+                    <ul>
+                        <li>Find specific books or authors</li>
+                        <li>Explore book categories</li>
+                        <li>Check out current promotional campaigns</li>
+                        <li>Track your orders (e.g. "Track order #1")</li>
+                    </ul>
+                    What can I do for you today?
+                </div>
+            </div>
+            <div class="chatbot-footer">
+                <input type="text" class="chatbot-input" id="chatbotInput" placeholder="Ask about books, promotions, orders..." autocomplete="off" />
+                <button class="chatbot-send" id="chatbotSendBtn">➔</button>
+            </div>
+        </div>
+
+        <footer class="footer-custom mt-auto">
+            <div class="container text-center">
+                &copy; 2026 - Library E-Commerce System - Designed for visual excellence.
+            </div>
+        </footer>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <!-- Chatbot Javascript Logic -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const trigger = document.getElementById("chatbotTriggerBtn");
+            const win = document.getElementById("chatbotWindow");
+            const closeBtn = document.getElementById("chatbotCloseBtn");
+            const input = document.getElementById("chatbotInput");
+            const sendBtn = document.getElementById("chatbotSendBtn");
+            const body = document.getElementById("chatbotBody");
+
+            // Open/Close
+            trigger.addEventListener("click", () => win.classList.toggle("active"));
+            closeBtn.addEventListener("click", () => win.classList.remove("active"));
+
+            // Send messages
+            function sendMessage() {
+                const text = input.value.trim();
+                if (!text) return;
+
+                // Append user message
+                appendMessage(text, "user");
+                input.value = "";
+
+                // Append typing indicator
+                const typingId = appendTypingIndicator();
+
+                // Send request
+                fetch("/api/chat/message", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: text })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    removeTypingIndicator(typingId);
+                    appendMessage(data.response, "bot");
+                })
+                .catch(err => {
+                    removeTypingIndicator(typingId);
+                    appendMessage("Oops, I had a connection hiccup. Please try again in a second!", "bot");
+                });
+            }
+
+            sendBtn.addEventListener("click", sendMessage);
+            input.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") sendMessage();
+            });
+
+            function appendMessage(content, sender) {
+                const msg = document.createElement("div");
+                msg.classList.add("chat-message", sender);
+                
+                if (sender === "bot") {
+                    msg.innerHTML = formatMarkdown(content);
+                } else {
+                    msg.innerText = content;
+                }
+                
+                body.appendChild(msg);
+                body.scrollTop = body.scrollHeight;
+            }
+
+            function appendTypingIndicator() {
+                const indicator = document.createElement("div");
+                const id = "typing-" + Date.now();
+                indicator.id = id;
+                indicator.classList.add("chat-message", "bot");
+                indicator.innerHTML = '<span class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span> Thinking...';
+                body.appendChild(indicator);
+                body.scrollTop = body.scrollHeight;
+                return id;
+            }
+
+            function removeTypingIndicator(id) {
+                const el = document.getElementById(id);
+                if (el) el.remove();
+            }
+
+            // Simple client-side Markdown formatter for Bot messages
+            function formatMarkdown(text) {
+                if (!text) return "";
+                
+                // Replace headers (### Title)
+                let formatted = text.replace(/###\s*(.*)/g, '<h6><strong>$1</strong></h6>');
+                
+                // Replace bold (**text**)
+                formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                
+                // Replace inline code (`code`)
+                formatted = formatted.replace(/`(.*?)`/g, '<code>$1</code>');
+                
+                // Replace bullet points (- item)
+                // Note: basic line-by-line formatting
+                const lines = formatted.split("\n");
+                let inList = false;
+                
+                for (let i = 0; i < lines.length; i++) {
+                    let line = lines[i].trim();
+                    if (line.startsWith("- ")) {
+                        if (!inList) {
+                            lines[i] = "<ul><li>" + line.substring(2) + "</li>";
+                            inList = true;
+                        } else {
+                            lines[i] = "<li>" + line.substring(2) + "</li>";
+                        }
+                    } else {
+                        if (inList) {
+                            lines[i-1] = lines[i-1] + "</ul>";
+                            inList = false;
+                        }
+                    }
+                }
+                if (inList) {
+                    lines[lines.length-1] = lines[lines.length-1] + "</ul>";
+                }
+                
+                formatted = lines.join("<br>");
+                return formatted;
+            }
+        });
+    </script>
+</body>
+</html>

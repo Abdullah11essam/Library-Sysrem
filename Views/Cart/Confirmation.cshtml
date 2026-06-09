@@ -1,0 +1,98 @@
+@model Library_System.Models.Order
+@{
+    ViewData["Title"] = "Order Confirmation";
+    
+    // Status helper values for rendering the workflow tracker
+    var status = Model.Status.ToLower();
+    var isPending = true;
+    var isApproved = status == "approved" || status == "shipped" || status == "delivered";
+    var isShipped = status == "shipped" || status == "delivered";
+    var isDelivered = status == "delivered";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-9 text-center mb-4">
+        <div class="glass-card py-5">
+            <span class="display-1 text-success mb-3" style="font-size: 5rem;">✅</span>
+            <h1 class="text-gradient font-weight-extrabold mb-1" style="font-weight: 800;">Order Confirmed!</h1>
+            <p class="text-muted fs-5 mb-4">Thank you for your purchase. Your order has been placed and payment was authorized.</p>
+
+            <div class="row justify-content-center mb-5">
+                <div class="col-md-8 text-start p-3 bg-dark bg-opacity-25 rounded border border-secondary" style="font-size: 0.95rem;">
+                    <div class="row mb-2">
+                        <div class="col-sm-5 text-muted">Order ID:</div>
+                        <div class="col-sm-7 text-white font-weight-bold">#@Model.Id</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-5 text-muted">Transaction ID:</div>
+                        <div class="col-sm-7 text-white font-weight-bold"><code>@Model.TransactionId</code></div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-5 text-muted">Date:</div>
+                        <div class="col-sm-7 text-white">@Model.OrderDate.ToString("MMMM dd, yyyy HH:mm")</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-5 text-muted">Shipping Address:</div>
+                        <div class="col-sm-7 text-white">@Model.ShippingAddress</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-5 text-muted">Amount Paid:</div>
+                        <div class="col-sm-7 text-success font-weight-bold">$@Model.TotalAmount.ToString("F2")</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workflow Progress Timeline -->
+            <h3 class="h5 text-white mb-4">📦 Order Workflow Tracking</h3>
+            
+            <div class="d-flex justify-content-between align-items-center position-relative mx-auto mb-5" style="max-width: 500px;">
+                <!-- Timeline progress line background -->
+                <div class="position-absolute start-0 end-0 bg-secondary" style="height: 4px; top: 16px; z-index: 1;"></div>
+                
+                <!-- Active highlight progress line -->
+                <div class="position-absolute start-0 bg-success" style="height: 4px; top: 16px; z-index: 2; width: @(isDelivered ? "100%" : isShipped ? "66%" : isApproved ? "33%" : "0%"); transition: width 0.5s ease-in-out;"></div>
+
+                <!-- Step 1: Pending -->
+                <div class="position-relative d-flex flex-column align-items-center" style="z-index: 3;">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center border @(isPending ? "bg-success border-success text-white" : "bg-dark border-secondary text-muted")" style="width: 36px; height: 36px; font-weight: 700;">
+                        1
+                    </div>
+                    <span class="small mt-2 font-weight-bold @(isPending ? "text-success" : "text-muted")">Pending</span>
+                </div>
+
+                <!-- Step 2: Approved -->
+                <div class="position-relative d-flex flex-column align-items-center" style="z-index: 3;">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center border @(isApproved ? "bg-success border-success text-white" : "bg-dark border-secondary text-muted")" style="width: 36px; height: 36px; font-weight: 700;">
+                        2
+                    </div>
+                    <span class="small mt-2 font-weight-bold @(isApproved ? "text-success" : "text-muted")">Approved</span>
+                </div>
+
+                <!-- Step 3: Shipped -->
+                <div class="position-relative d-flex flex-column align-items-center" style="z-index: 3;">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center border @(isShipped ? "bg-success border-success text-white" : "bg-dark border-secondary text-muted")" style="width: 36px; height: 36px; font-weight: 700;">
+                        3
+                    </div>
+                    <span class="small mt-2 font-weight-bold @(isShipped ? "text-success" : "text-muted")">Shipped</span>
+                </div>
+
+                <!-- Step 4: Delivered -->
+                <div class="position-relative d-flex flex-column align-items-center" style="z-index: 3;">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center border @(isDelivered ? "bg-success border-success text-white" : "bg-dark border-secondary text-muted")" style="width: 36px; height: 36px; font-weight: 700;">
+                        4
+                    </div>
+                    <span class="small mt-2 font-weight-bold @(isDelivered ? "text-success" : "text-muted")">Delivered</span>
+                </div>
+            </div>
+
+            <p class="text-muted small mb-4">
+                <em>Tip: You can track this order's status by opening the chatbot in the bottom right corner and typing "Track order #@Model.Id"!</em>
+            </p>
+
+            <div class="d-flex justify-content-center gap-3">
+                <a href="/Books" class="btn btn-secondary-custom">Back to Bookstore</a>
+                <a href="/Cart/Orders" class="btn btn-primary-custom">View Order History</a>
+            </div>
+        </div>
+    </div>
+</div>

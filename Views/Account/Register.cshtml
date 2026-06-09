@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-5">
+        <div class="glass-card">
+            <h2 class="text-center mb-4 text-gradient">📝 Create Account</h2>
+            <p class="text-center text-muted mb-4">Join our Library E-Commerce system to buy and review books.</p>
+
+            <form asp-action="Register" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label class="form-label font-weight-bold">Username</label>
+                    <input type="text" name="username" class="form-control form-control-custom" placeholder="Choose a username" required autofocus />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label font-weight-bold">Email Address</label>
+                    <input type="email" name="email" class="form-control form-control-custom" placeholder="name@example.com" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label font-weight-bold">Password</label>
+                    <input type="password" name="password" class="form-control form-control-custom" placeholder="••••••••" required />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label font-weight-bold">Confirm Password</label>
+                    <input type="password" name="confirmPassword" class="form-control form-control-custom" placeholder="••••••••" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary-custom w-100 py-2.5">Create Account</button>
+            </form>
+
+            <div class="text-center mt-3 text-muted">
+                Already have an account? <a asp-action="Login" class="text-decoration-none" style="color: var(--primary) !important; font-weight: 600;">Sign in here</a>
+            </div>
+        </div>
+    </div>
+</div>

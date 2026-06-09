@@ -1,0 +1,73 @@
+@model IEnumerable<Library_System.Models.Category>
+@{
+    ViewData["Title"] = "Manage Categories";
+}
+
+<div class="admin-layout">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+        <h4 class="text-white mb-4 px-3">🛠️ Admin Portal</h4>
+        <ul class="admin-sidebar-menu">
+            <li><a href="/Admin/Dashboard" class="admin-sidebar-link">📊 Dashboard</a></li>
+            <li><a href="/Admin/Orders" class="admin-sidebar-link">📦 Manage Orders</a></li>
+            <li><a href="/Admin/Books" class="admin-sidebar-link">📖 Manage Books</a></li>
+            <li><a href="/Admin/Authors" class="admin-sidebar-link">✏️ Manage Authors</a></li>
+            <li><a href="/Admin/Categories" class="admin-sidebar-link active">📁 Manage Categories</a></li>
+            <li><a href="/Admin/Events" class="admin-sidebar-link">🎉 Events & Promotions</a></li>
+            <li><a href="/Admin/EmailMarketing" class="admin-sidebar-link">✉️ Email Marketing</a></li>
+            <li><a href="/Admin/EmailLogs" class="admin-sidebar-link">📜 System Email Logs</a></li>
+        </ul>
+    </aside>
+
+    <!-- Admin Content -->
+    <main class="admin-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-white m-0">📁 Book Categories Control</h2>
+            <a href="/Admin/CreateCategory" class="btn btn-primary-custom">➕ Add New Category</a>
+        </div>
+
+        <div class="glass-card">
+            @if (!Model.Any())
+            {
+                <p class="text-muted text-center py-4">No categories registered in the database yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent; --bs-table-hover-bg: rgba(255, 255, 255, 0.03);">
+                        <thead>
+                            <tr class="text-muted" style="border-bottom: 2px solid var(--glass-border);">
+                                <th>Category ID</th>
+                                <th>Name</th>
+                                <th>Slug</th>
+                                <th style="width: 45%;">Description</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in Model)
+                            {
+                                <tr style="border-bottom: 1px solid var(--glass-border);">
+                                    <td class="font-weight-bold text-white">#@c.Id</td>
+                                    <td class="text-white">@c.Name</td>
+                                    <td class="text-muted"><code>@c.Slug</code></td>
+                                    <td class="text-muted small">@c.Description</td>
+                                    <td class="text-end">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <a href="/Admin/EditCategory/@c.Id" class="btn btn-sm btn-outline-light" style="padding: 0.35rem 0.75rem;">Edit</a>
+                                            <form asp-action="DeleteCategory" method="post" onsubmit="return confirm('Are you sure you want to delete this category? All books in this category will also be deleted.');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@c.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" style="padding: 0.35rem 0.75rem;">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </main>
+</div>

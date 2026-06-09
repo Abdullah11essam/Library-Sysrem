@@ -1,0 +1,111 @@
+@model IEnumerable<Library_System.Models.Order>
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="admin-layout">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+        <h4 class="text-white mb-4 px-3">🛠️ Admin Portal</h4>
+        <ul class="admin-sidebar-menu">
+            <li><a href="/Admin/Dashboard" class="admin-sidebar-link active">📊 Dashboard</a></li>
+            <li><a href="/Admin/Orders" class="admin-sidebar-link">📦 Manage Orders</a></li>
+            <li><a href="/Admin/Books" class="admin-sidebar-link">📖 Manage Books</a></li>
+            <li><a href="/Admin/Authors" class="admin-sidebar-link">✏️ Manage Authors</a></li>
+            <li><a href="/Admin/Categories" class="admin-sidebar-link">📁 Manage Categories</a></li>
+            <li><a href="/Admin/Events" class="admin-sidebar-link">🎉 Events & Promotions</a></li>
+            <li><a href="/Admin/EmailMarketing" class="admin-sidebar-link">✉️ Email Marketing</a></li>
+            <li><a href="/Admin/EmailLogs" class="admin-sidebar-link">📜 System Email Logs</a></li>
+        </ul>
+    </aside>
+
+    <!-- Admin Content -->
+    <main class="admin-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-white m-0">📊 System Analytics & Sales</h2>
+            <a href="/Admin/ExportSales" class="btn btn-primary-custom">📥 Export Sales Report (Excel/CSV)</a>
+        </div>
+
+        <!-- KPI Metrics Grid -->
+        <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+                <div class="admin-stat-label">Total Revenue</div>
+                <div class="admin-stat-val">$@(ViewBag.TotalSales.ToString("F2"))</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-label">Total Orders</div>
+                <div class="admin-stat-val">@ViewBag.TotalOrders</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-label">Books Catalog</div>
+                <div class="admin-stat-val">@ViewBag.TotalBooks</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-label">Active Promotions</div>
+                <div class="admin-stat-val">@ViewBag.ActiveEvents</div>
+            </div>
+        </div>
+
+        <!-- Recent Orders table -->
+        <div class="glass-card">
+            <h3 class="h5 text-white mb-4">🛒 Recent Orders</h3>
+            @if (!Model.Any())
+            {
+                <p class="text-muted text-center m-0 py-4">No recent orders placed in the system.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent; --bs-table-hover-bg: rgba(255,255,255,0.03);">
+                        <thead>
+                            <tr class="text-muted" style="border-bottom: 2px solid var(--glass-border);">
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Transaction ID</th>
+                                <th>Amount</th>
+                                <th>Payment</th>
+                                <th>Delivery Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var o in Model)
+                            {
+                                <tr style="border-bottom: 1px solid var(--glass-border);">
+                                    <td class="font-weight-bold text-white">#@o.Id</td>
+                                    <td>@o.User?.Username</td>
+                                    <td class="text-muted">@o.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td><code>@o.TransactionId</code></td>
+                                    <td class="text-success font-weight-bold">$@o.TotalAmount.ToString("F2")</td>
+                                    <td><span class="badge badge-custom badge-success">@o.PaymentStatus</span></td>
+                                    <td>
+                                        @if (o.Status.ToLower() == "pending")
+                                        {
+                                            <span class="badge badge-custom badge-pending">Pending</span>
+                                        }
+                                        else if (o.Status.ToLower() == "approved")
+                                        {
+                                            <span class="badge badge-custom badge-success" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--primary); color: var(--primary);">Approved</span>
+                                        }
+                                        else if (o.Status.ToLower() == "shipped")
+                                        {
+                                            <span class="badge badge-custom badge-success" style="background-color: rgba(16, 185, 129, 0.15); border-color: var(--success); color: var(--success);">Shipped</span>
+                                        }
+                                        else if (o.Status.ToLower() == "delivered")
+                                        {
+                                            <span class="badge badge-custom badge-success" style="background-color: rgba(16, 185, 129, 0.3); border-color: var(--success); color: #fff;">Delivered</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-custom badge-danger">@o.Status</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </main>
+</div>

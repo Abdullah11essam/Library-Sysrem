@@ -1,0 +1,195 @@
+@model Library_System.Models.Book
+@{
+    ViewData["Title"] = Model.Title;
+    var relatedBooks = ViewBag.RelatedBooks as IEnumerable<Library_System.Models.Book> ?? new List<Library_System.Models.Book>();
+}
+
+<!-- Back to list -->
+<a href="/Books" class="text-decoration-none text-muted mb-4 d-inline-block">← Back to Catalog</a>
+
+<div class="row mb-5">
+    <!-- Image cover -->
+    <div class="col-md-4 mb-4 mb-md-0">
+        <div class="glass-card text-center p-3">
+            <div class="position-relative overflow-hidden rounded" style="aspect-ratio: 3/4; background: #080c14;">
+                <img src="@Model.ImageUrl" alt="@Model.Title" class="w-100 h-100" style="object-fit: cover;" onerror="this.src='https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&q=80&w=400';" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Metadata Details -->
+    <div class="col-md-8">
+        <div class="glass-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge badge-custom badge-success">@Model.Category?.Name</span>
+                    @if (Model.DiscountPercentage > 0)
+                    {
+                        <span class="badge bg-danger rounded-pill">-@Model.DiscountPercentage% Off</span>
+                    }
+                </div>
+
+                <h1 class="display-5 text-white mb-1">@Model.Title</h1>
+                <p class="text-muted fs-5">By <span class="text-white font-weight-bold">@Model.Author?.Name</span></p>
+
+                <hr style="border-top: 1px solid var(--glass-border);" />
+
+                <h3 class="h6 text-muted text-uppercase mb-2 font-weight-bold" style="letter-spacing: 1px;">Synopsis</h3>
+                <p class="text-muted leading-relaxed" style="line-height: 1.6;">@Model.Description</p>
+
+                <!-- Stock check -->
+                <div class="mt-4">
+                    <span class="text-muted">Availability:</span>
+                    @if (Model.Stock > 0)
+                    {
+                        <span class="badge bg-success ms-2">In Stock (@Model.Stock units left)</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger ms-2">Out of Stock</span>
+                    }
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3" style="border-top: 1px solid var(--glass-border);">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <span class="text-muted small">Purchase Price</span>
+                        <div class="d-flex align-items-baseline gap-2">
+                            @if (Model.DiscountPercentage > 0)
+                            {
+                                <span class="fs-4 text-muted text-decoration-line-through">$@Model.Price.ToString("F2")</span>
+                                <span class="fs-2 text-danger font-weight-extrabold" style="color: var(--accent) !important; font-weight: 800;">$@Model.DiscountedPrice.ToString("F2")</span>
+                            }
+                            else
+                            {
+                                <span class="fs-2 text-white font-weight-extrabold" style="font-weight: 800;">$@Model.Price.ToString("F2")</span>
+                            }
+                        </div>
+                    </div>
+                    @if (Model.Stock > 0)
+                    {
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="number" id="qtyInput" class="form-control form-control-custom text-center" value="1" min="1" max="@Model.Stock" style="width: 70px;" />
+                            <button onclick="addToCart(@Model.Id)" class="btn btn-primary-custom">🛒 Add to Cart</button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Author Bio Section -->
+@if (Model.Author != null)
+{
+    <div class="glass-card mb-5">
+        <h3 class="h4 text-white mb-3">✏️ About the Author: @Model.Author.Name</h3>
+        <div class="row align-items-center">
+            @if (!string.IsNullOrEmpty(Model.Author.ImageUrl))
+            {
+                <div class="col-sm-2 text-center text-sm-start mb-3 mb-sm-0">
+                    <img src="@Model.Author.ImageUrl" alt="@Model.Author.Name" class="rounded-circle border border-secondary shadow-lg" style="width: 100px; height: 100px; object-fit: cover;" onerror="this.src='https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&q=80&w=200';" />
+                </div>
+            }
+            <div class="col-sm-10">
+                <p class="text-muted m-0 leading-relaxed">@Model.Author.Bio</p>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Related Books -->
+@if (relatedBooks.Any())
+{
+    <div class="mb-5">
+        <h3 class="h4 text-white mb-4">📚 Customers Also Viewed</h3>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4">
+            @foreach (var book in relatedBooks)
+            {
+                <div class="col">
+                    <div class="glass-card book-grid-card">
+                        @if (book.DiscountPercentage > 0)
+                        {
+                            <div class="discount-badge">-@book.DiscountPercentage%</div>
+                        }
+                        <div class="book-card-img-wrapper">
+                            <img src="@book.ImageUrl" alt="@book.Title" class="book-card-img" onerror="this.src='https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&q=80&w=400';" />
+                        </div>
+                        <div class="book-card-info">
+                            <h4 class="book-title text-white">@book.Title</h4>
+                            <p class="book-author">@book.Author?.Name</p>
+                            <div class="book-price-row mt-auto">
+                                @if (book.DiscountPercentage > 0)
+                                {
+                                    <span class="original-price">$@book.Price.ToString("F2")</span>
+                                    <span class="sale-price">$@book.DiscountedPrice.ToString("F2")</span>
+                                }
+                                else
+                                {
+                                    <span class="normal-price">$@book.Price.ToString("F2")</span>
+                                }
+                            </div>
+                            <a href="/Books/Details/@book.Id" class="btn btn-secondary-custom btn-sm w-100 mt-3">View</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<!-- Simple HTML Toast for notifications -->
+<div class="toast-container position-fixed bottom-0 start-0 p-3" style="z-index: 1050;">
+    <div id="cartToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="cartToastBody">
+                Book added to cart!
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function addToCart(bookId) {
+            const qtyInput = document.getElementById("qtyInput");
+            const qty = qtyInput ? parseInt(qtyInput.value) : 1;
+
+            fetch("/Cart/AddToCart", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: new URLSearchParams({ bookId: bookId, quantity: qty })
+            })
+            .then(res => {
+                if (res.status === 401) {
+                    window.location.href = "/Account/Login?returnUrl=" + encodeURIComponent(window.location.pathname);
+                    return;
+                }
+                return res.json();
+            })
+            .then(data => {
+                if (data) {
+                    const toastEl = document.getElementById("cartToast");
+                    const toastBody = document.getElementById("cartToastBody");
+                    toastBody.innerText = data.message;
+                    
+                    if (data.success) {
+                        toastEl.classList.remove("bg-danger");
+                        toastEl.classList.add("bg-success");
+                    } else {
+                        toastEl.classList.remove("bg-success");
+                        toastEl.classList.add("bg-danger");
+                    }
+                    
+                    const bsToast = new bootstrap.Toast(toastEl);
+                    bsToast.show();
+                }
+            })
+            .catch(err => console.error("Error adding to cart", err));
+        }
+    </script>
+}

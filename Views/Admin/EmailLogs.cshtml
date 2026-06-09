@@ -1,0 +1,73 @@
+@model IEnumerable<Library_System.Models.EmailNotification>
+@{
+    ViewData["Title"] = "System Email Logs";
+}
+
+<div class="admin-layout">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+        <h4 class="text-white mb-4 px-3">🛠️ Admin Portal</h4>
+        <ul class="admin-sidebar-menu">
+            <li><a href="/Admin/Dashboard" class="admin-sidebar-link">📊 Dashboard</a></li>
+            <li><a href="/Admin/Orders" class="admin-sidebar-link">📦 Manage Orders</a></li>
+            <li><a href="/Admin/Books" class="admin-sidebar-link">📖 Manage Books</a></li>
+            <li><a href="/Admin/Authors" class="admin-sidebar-link">✏️ Manage Authors</a></li>
+            <li><a href="/Admin/Categories" class="admin-sidebar-link">📁 Manage Categories</a></li>
+            <li><a href="/Admin/Events" class="admin-sidebar-link">🎉 Events & Promotions</a></li>
+            <li><a href="/Admin/EmailMarketing" class="admin-sidebar-link">✉️ Email Marketing</a></li>
+            <li><a href="/Admin/EmailLogs" class="admin-sidebar-link active">📜 System Email Logs</a></li>
+        </ul>
+    </aside>
+
+    <!-- Admin Content -->
+    <main class="admin-content">
+        <h2 class="text-white mb-4">📜 System Outbox & Email Logs</h2>
+        <p class="text-muted mb-4">Audit history of all simulated emails sent by the system (Order Confirmations, Workflow Updates, Events, Announcements).</p>
+
+        <div class="glass-card">
+            @if (!Model.Any())
+            {
+                <p class="text-muted text-center py-4">No emails have been sent by the system yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent; --bs-table-hover-bg: rgba(255, 255, 255, 0.03);">
+                        <thead>
+                            <tr class="text-muted" style="border-bottom: 2px solid var(--glass-border);">
+                                <th>Log ID</th>
+                                <th>Sent Date</th>
+                                <th>Recipient Email</th>
+                                <th>Subject</th>
+                                <th>Body Content</th>
+                                <th>User ID</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var l in Model)
+                            {
+                                <tr style="border-bottom: 1px solid var(--glass-border);">
+                                    <td class="font-weight-bold text-white">#@l.Id</td>
+                                    <td class="text-muted small">@l.SentAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                    <td class="text-white"><code>@l.RecipientEmail</code></td>
+                                    <td class="font-weight-bold">@l.Subject</td>
+                                    <td style="max-width: 300px; max-height: 80px; overflow-y: auto; display: block; white-space: pre-wrap; font-size: 0.85rem;" class="text-muted">@l.Body</td>
+                                    <td>
+                                        @if (l.UserId.HasValue)
+                                        {
+                                            <span class="badge bg-secondary">User #@l.UserId</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-dark text-muted">Broadcast</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </main>
+</div>

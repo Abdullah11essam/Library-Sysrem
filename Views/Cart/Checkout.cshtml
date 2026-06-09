@@ -1,0 +1,188 @@
+@{
+    ViewData["Title"] = "Secure Checkout";
+    var cartItems = ViewBag.CartItems as IEnumerable<Library_System.Models.CartItem> ?? new List<Library_System.Models.CartItem>();
+    var total = ViewBag.Total;
+}
+
+<h2 class="text-white mb-4">💳 Secure Checkout</h2>
+
+<div class="row">
+    <!-- Payment Forms -->
+    <div class="col-lg-7 mb-4">
+        <div class="glass-card mb-4">
+            <h3 class="h4 text-white mb-4">1. Delivery details</h3>
+            
+            <form asp-action="ProcessCheckout" method="post" id="checkoutForm">
+                @Html.AntiForgeryToken()
+                
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-4">
+                    <label class="form-label font-weight-bold">Shipping Address</label>
+                    <textarea name="shippingAddress" class="form-control form-control-custom" rows="3" placeholder="Enter full address, city, zip code" required></textarea>
+                </div>
+
+                <hr class="my-4" style="border-top: 1px solid var(--glass-border);" />
+
+                <h3 class="h4 text-white mb-4">2. Payment Method (Simulated Gateway)</h3>
+
+                <!-- Interactive Card Preview -->
+                <div class="credit-card-box mb-4" id="creditCardBox">
+                    <div class="credit-card-inner">
+                        <!-- Front of Card -->
+                        <div class="credit-card-front">
+                            <div class="card-logo">
+                                <span>🏦 Secure Bank</span>
+                                <span style="font-size: 0.9rem;">Credit/Debit</span>
+                            </div>
+                            <div class="card-chip"></div>
+                            <div class="card-number-display" id="cardNumberPreview">•••• •••• •••• ••••</div>
+                            <div class="card-details-row">
+                                <div>
+                                    <div class="text-muted" style="font-size: 0.55rem;">Card Holder</div>
+                                    <div id="cardHolderPreview" style="font-weight: 500;">Card Holder</div>
+                                </div>
+                                <div>
+                                    <div class="text-muted" style="font-size: 0.55rem;">Expires</div>
+                                    <div id="cardExpiryPreview" style="font-weight: 500;">MM/YY</div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Back of Card -->
+                        <div class="credit-card-back">
+                            <div class="card-black-stripe"></div>
+                            <div class="card-signature-cvv">
+                                <div class="card-signature-strip"></div>
+                                <div class="card-cvv-display" id="cardCvvPreview">•••</div>
+                            </div>
+                            <div class="text-end" style="font-size: 0.6rem; margin-top: 10px; color: var(--text-muted);">
+                                Simulated Transaction Gateway
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Fields for Card details -->
+                <div class="mb-3">
+                    <label class="form-label font-weight-bold">Card Holder Name</label>
+                    <input type="text" name="cardHolderName" id="cardHolderInput" class="form-control form-control-custom" placeholder="e.g. John Doe" required autocomplete="off" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label font-weight-bold">Card Number</label>
+                    <input type="text" name="cardNumber" id="cardNumberInput" class="form-control form-control-custom" placeholder="1111 2222 3333 4444" maxlength="19" required autocomplete="off" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label font-weight-bold">Expiry Date</label>
+                        <input type="text" name="expiryDate" id="cardExpiryInput" class="form-control form-control-custom" placeholder="MM/YY" maxlength="5" required autocomplete="off" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label font-weight-bold">CVV Code</label>
+                        <input type="text" name="cvv" id="cardCvvInput" class="form-control form-control-custom" placeholder="123" maxlength="3" required autocomplete="off" />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-accent-custom w-100 py-3 mt-3 font-weight-bold" style="font-size: 1.1rem;" id="payBtn">
+                    💳 Pay $@(total.ToString("F2")) & Place Order
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Review Items Sidebar -->
+    <div class="col-lg-5">
+        <div class="glass-card mb-4">
+            <h3 class="h5 text-white mb-3">📦 Order Review</h3>
+            <div class="d-flex flex-column gap-3">
+                @foreach (var item in cartItems)
+                {
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div style="max-width: 75%;">
+                            <h4 class="h6 text-white m-0">@item.Book?.Title</h4>
+                            <small class="text-muted">By @item.Book?.Author?.Name (Qty: @item.Quantity)</small>
+                        </div>
+                        <span class="text-white font-weight-bold">$@((item.Book!.DiscountedPrice * item.Quantity).ToString("F2"))</span>
+                    </div>
+                }
+                
+                <hr style="border-top: 1px solid var(--glass-border);" />
+
+                <div class="d-flex justify-content-between text-white fs-5">
+                    <span class="font-weight-bold">Total Amount Due</span>
+                    <span class="font-weight-extrabold text-gradient" style="font-weight: 800;">$@(total.ToString("F2"))</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card" style="background: rgba(16, 185, 129, 0.05); border-color: rgba(16, 185, 129, 0.2);">
+            <h4 class="h6 text-success mb-2 font-weight-bold">🔒 Secure Transmission</h4>
+            <p class="text-muted small m-0">This checkout utilizes simulated PCI-DSS compliant encryption algorithms to ensure your mock credit data remains safely handled inside SQLite context.</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const cardBox = document.getElementById("creditCardBox");
+            const holderInput = document.getElementById("cardHolderInput");
+            const numberInput = document.getElementById("cardNumberInput");
+            const expiryInput = document.getElementById("cardExpiryInput");
+            const cvvInput = document.getElementById("cardCvvInput");
+
+            const holderPreview = document.getElementById("cardHolderPreview");
+            const numberPreview = document.getElementById("cardNumberPreview");
+            const expiryPreview = document.getElementById("cardExpiryPreview");
+            const cvvPreview = document.getElementById("cardCvvPreview");
+
+            // Format card number input
+            numberInput.addEventListener("input", function(e) {
+                let val = e.target.value.replace(/\D/g, "");
+                let formatted = "";
+                for (let i = 0; i < val.length; i++) {
+                    if (i > 0 && i % 4 === 0) formatted += " ";
+                    formatted += val[i];
+                }
+                e.target.value = formatted;
+                numberPreview.innerText = formatted || "•••• •••• •••• ••••";
+            });
+
+            // Format expiry input
+            expiryInput.addEventListener("input", function(e) {
+                let val = e.target.value.replace(/\D/g, "");
+                if (val.length > 2) {
+                    val = val.substring(0, 2) + "/" + val.substring(2);
+                }
+                e.target.value = val;
+                expiryPreview.innerText = val || "MM/YY";
+            });
+
+            // Sync holder
+            holderInput.addEventListener("input", function(e) {
+                holderPreview.innerText = e.target.value.toUpperCase() || "CARD HOLDER";
+            });
+
+            // Sync CVV
+            cvvInput.addEventListener("input", function(e) {
+                let val = e.target.value.replace(/\D/g, "");
+                e.target.value = val;
+                cvvPreview.innerText = val || "•••";
+            });
+
+            // Flip on CVV focus
+            cvvInput.addEventListener("focus", () => cardBox.classList.add("flipped"));
+            cvvInput.addEventListener("blur", () => cardBox.classList.remove("flipped"));
+
+            // Button submit click state
+            const form = document.getElementById("checkoutForm");
+            const payBtn = document.getElementById("payBtn");
+
+            form.addEventListener("submit", function() {
+                payBtn.disabled = true;
+                payBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing Secure Payment...';
+            });
+        });
+    </script>
+}

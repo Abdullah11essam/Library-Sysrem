@@ -1,0 +1,75 @@
+@model IEnumerable<Library_System.Models.Order>
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<h2 class="text-white mb-4">📦 Your Order History</h2>
+
+<div class="glass-card">
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <div class="display-3 mb-3">📦</div>
+            <h3 class="text-white">No Orders Placed</h3>
+            <p class="text-muted">You haven't placed any orders with us yet.</p>
+            <a href="/Books" class="btn btn-primary-custom mt-3">Start Browsing</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent; --bs-table-hover-bg: rgba(255, 255, 255, 0.03);">
+                <thead>
+                    <tr class="text-muted" style="border-bottom: 2px solid var(--glass-border);">
+                        <th>Order ID</th>
+                        <th>Date Placed</th>
+                        <th>Shipping Address</th>
+                        <th>Total Amount</th>
+                        <th>Payment Status</th>
+                        <th>Delivery Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model)
+                    {
+                        <tr style="border-bottom: 1px solid var(--glass-border);">
+                            <td class="font-weight-bold text-white">#@o.Id</td>
+                            <td class="text-muted">@o.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">@o.ShippingAddress</td>
+                            <td class="text-success font-weight-bold">$@o.TotalAmount.ToString("F2")</td>
+                            <td>
+                                <span class="badge badge-custom badge-success">@o.PaymentStatus</span>
+                            </td>
+                            <td>
+                                @if (o.Status.ToLower() == "pending")
+                                {
+                                    <span class="badge badge-custom badge-pending">Pending</span>
+                                }
+                                else if (o.Status.ToLower() == "approved")
+                                {
+                                    <span class="badge badge-custom badge-success" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--primary); color: var(--primary);">Approved</span>
+                                }
+                                else if (o.Status.ToLower() == "shipped")
+                                {
+                                    <span class="badge badge-custom badge-success" style="background-color: rgba(16, 185, 129, 0.15); border-color: var(--success); color: var(--success);">Shipped</span>
+                                }
+                                else if (o.Status.ToLower() == "delivered")
+                                {
+                                    <span class="badge badge-custom badge-success" style="background-color: rgba(16, 185, 129, 0.3); border-color: var(--success); color: #fff;">Delivered</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-custom badge-danger">@o.Status</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a href="/Cart/Confirmation/@o.Id" class="btn btn-secondary-custom btn-sm py-1.5 px-3">View Details</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

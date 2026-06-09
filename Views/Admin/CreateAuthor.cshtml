@@ -1,0 +1,55 @@
+@model Library_System.Models.Author
+@{
+    ViewData["Title"] = "Create Author";
+}
+
+<div class="admin-layout">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+        <h4 class="text-white mb-4 px-3">🛠️ Admin Portal</h4>
+        <ul class="admin-sidebar-menu">
+            <li><a href="/Admin/Dashboard" class="admin-sidebar-link">📊 Dashboard</a></li>
+            <li><a href="/Admin/Orders" class="admin-sidebar-link">📦 Manage Orders</a></li>
+            <li><a href="/Admin/Books" class="admin-sidebar-link">📖 Manage Books</a></li>
+            <li><a href="/Admin/Authors" class="admin-sidebar-link active">✏️ Manage Authors</a></li>
+            <li><a href="/Admin/Categories" class="admin-sidebar-link">📁 Manage Categories</a></li>
+            <li><a href="/Admin/Events" class="admin-sidebar-link">🎉 Events & Promotions</a></li>
+            <li><a href="/Admin/EmailMarketing" class="admin-sidebar-link">✉️ Email Marketing</a></li>
+            <li><a href="/Admin/EmailLogs" class="admin-sidebar-link">📜 System Email Logs</a></li>
+        </ul>
+    </aside>
+
+    <!-- Admin Content -->
+    <main class="admin-content">
+        <a href="/Admin/Authors" class="text-decoration-none text-muted mb-4 d-inline-block">← Back to Authors list</a>
+        <h2 class="text-white mb-4">➕ Add New Author to Database</h2>
+
+        <div class="glass-card col-lg-8">
+            <form asp-action="CreateAuthor" method="post">
+                @Html.AntiForgeryToken()
+                
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label font-weight-bold">Author Name</label>
+                    <input asp-for="Name" class="form-control form-control-custom" placeholder="e.g. Walter Isaacson" required />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Bio" class="form-label font-weight-bold">Biography</label>
+                    <textarea asp-for="Bio" class="form-control form-control-custom" rows="4" placeholder="Enter biography..."></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ImageUrl" class="form-label font-weight-bold">Profile Image URL</label>
+                    <input asp-for="ImageUrl" class="form-control form-control-custom" placeholder="https://unsplash.com/photos/..." />
+                </div>
+
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-primary-custom px-4">Create Author</button>
+                    <a href="/Admin/Authors" class="btn btn-secondary-custom">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
